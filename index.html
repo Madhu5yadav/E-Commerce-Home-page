@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuvora — Modern Shop</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="logo" onclick="showPage('home')">Nuvora</a>
+      <nav class="nav-links">
+        <a href="#" onclick="showPage('home')">Shop</a>
+        <a href="#" onclick="showPage('home'); filterCategory('electronics')">Electronics</a>
+        <a href="#" onclick="showPage('home'); filterCategory('clothing')">Clothing</a>
+        <a href="#" onclick="showPage('home'); filterCategory('home')">Home</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" placeholder="Search products…" oninput="handleSearch()" />
+          <span class="search-icon">🔍</span>
+        </div>
+        <button class="icon-btn" onclick="showPage('wishlist')" title="Wishlist">
+          ♡ <span id="wishlistCount" class="badge hidden">0</span>
+        </button>
+        <button class="icon-btn cart-btn" onclick="showPage('cart')" title="Cart">
+          🛒 <span id="cartCount" class="badge hidden">0</span>
+        </button>
+        <button class="icon-btn" onclick="showPage('account')" title="Account">👤</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME PAGE -->
+  <main id="page-home" class="page active">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <p class="hero-eyebrow">New arrivals — Summer 2026</p>
+        <h1 class="hero-headline">Things you'll<br /><em>actually</em> love.</h1>
+        <p class="hero-sub">Curated products, honest prices, fast delivery.</p>
+        <button class="btn-primary" onclick="scrollToProducts()">Browse the shop</button>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card c1"><span>⌚</span><p>New</p></div>
+        <div class="hero-card c2"><span>👟</span><p>Trending</p></div>
+        <div class="hero-card c3"><span>🎧</span><p>Best seller</p></div>
+      </div>
+    </section>
+
+    <!-- Category Pills -->
+    <section class="categories">
+      <div class="container">
+        <div class="category-pills">
+          <button class="pill active" onclick="filterCategory('all')">All</button>
+          <button class="pill" onclick="filterCategory('electronics')">Electronics</button>
+          <button class="pill" onclick="filterCategory('clothing')">Clothing</button>
+          <button class="pill" onclick="filterCategory('home')">Home & Living</button>
+          <button class="pill" onclick="filterCategory('beauty')">Beauty</button>
+          <button class="pill" onclick="filterCategory('sports')">Sports</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sort & Filter Bar -->
+    <section class="toolbar" id="products-section">
+      <div class="container toolbar-inner">
+        <p id="productCount" class="product-count"></p>
+        <div class="toolbar-right">
+          <select id="sortSelect" onchange="sortProducts()">
+            <option value="default">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view">▦</button>
+          <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view">☰</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="products-section">
+      <div class="container">
+        <div id="productGrid" class="product-grid"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <p>🔍</p>
+          <h3>No products found</h3>
+          <p>Try a different search or category.</p>
+          <button class="btn-primary" onclick="filterCategory('all')">Show all products</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRODUCT DETAIL PAGE -->
+  <main id="page-product" class="page">
+    <div class="container">
+      <button class="back-btn" onclick="showPage('home')">← Back to shop</button>
+      <div class="product-detail" id="productDetail"></div>
+    </div>
+  </main>
+
+  <!-- CART PAGE -->
+  <main id="page-cart" class="page">
+    <div class="container">
+      <h2 class="page-title">Your Cart</h2>
+      <div id="cartContent"></div>
+    </div>
+  </main>
+
+  <!-- WISHLIST PAGE -->
+  <main id="page-wishlist" class="page">
+    <div class="container">
+      <h2 class="page-title">Wishlist</h2>
+      <div id="wishlistContent"></div>
+    </div>
+  </main>
+
+  <!-- CHECKOUT PAGE -->
+  <main id="page-checkout" class="page">
+    <div class="container">
+      <button class="back-btn" onclick="showPage('cart')">← Back to cart</button>
+      <h2 class="page-title">Checkout</h2>
+      <div class="checkout-layout">
+        <div class="checkout-form-wrap">
+          <div class="form-section">
+            <h3>Shipping Information</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="firstName" placeholder="Aravind" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="lastName" placeholder="Kumar" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="email" placeholder="aravind@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="phone" placeholder="+91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label>Address</label>
+              <input type="text" id="address" placeholder="12, Anna Nagar" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>City</label>
+                <input type="text" id="city" placeholder="Chennai" />
+              </div>
+              <div class="form-group">
+                <label>PIN Code</label>
+                <input type="text" id="pin" placeholder="600040" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Payment</h3>
+            <div class="payment-methods">
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="card" checked onchange="togglePayment('card')" /> Credit / Debit Card
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="upi" onchange="togglePayment('upi')" /> UPI
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="cod" onchange="togglePayment('cod')" /> Cash on Delivery
+              </label>
+            </div>
+
+            <div id="cardFields">
+              <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" id="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19" oninput="formatCard(this)" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Expiry</label>
+                  <input type="text" id="expiry" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)" />
+                </div>
+                <div class="form-group">
+                  <label>CVV</label>
+                  <input type="text" id="cvv" placeholder="•••" maxlength="3" />
+                </div>
+              </div>
+            </div>
+
+            <div id="upiField" class="hidden">
+              <div class="form-group">
+                <label>UPI ID</label>
+                <input type="text" id="upiId" placeholder="yourname@upi" />
+              </div>
+            </div>
+
+            <div id="codInfo" class="hidden">
+              <p class="cod-note">💵 Pay when your order arrives. A small COD fee of ₹40 may apply.</p>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Promo Code</h3>
+            <div class="promo-row">
+              <input type="text" id="promoInput" placeholder="Enter code (try SAVE10)" />
+              <button class="btn-outline" onclick="applyPromo()">Apply</button>
+            </div>
+            <p id="promoMsg" class="promo-msg"></p>
+          </div>
+        </div>
+
+        <div class="checkout-summary" id="checkoutSummary"></div>
+      </div>
+
+      <button class="btn-primary place-order-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+  </main>
+
+  <!-- ORDER SUCCESS PAGE -->
+  <main id="page-success" class="page">
+    <div class="container success-wrap">
+      <div class="success-icon">✓</div>
+      <h2>Order Placed!</h2>
+      <p>Thank you for shopping with Nuvora. You'll receive a confirmation shortly.</p>
+      <p id="orderIdDisplay" class="order-id"></p>
+      <button class="btn-primary" onclick="showPage('home')">Continue Shopping</button>
+    </div>
+  </main>
+
+  <!-- ACCOUNT PAGE -->
+  <main id="page-account" class="page">
+    <div class="container">
+      <h2 class="page-title">My Account</h2>
+      <div class="account-layout">
+        <div class="account-card" id="loginForm">
+          <h3>Sign In</h3>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" />
+          </div>
+          <button class="btn-primary" onclick="login()">Sign In</button>
+          <p class="switch-link">Don't have an account? <a href="#" onclick="showSignup()">Sign up</a></p>
+        </div>
+        <div class="account-card hidden" id="signupForm">
+          <h3>Create Account</h3>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="signupName" placeholder="Aravind Kumar" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="signupEmail" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signupPassword" placeholder="••••••••" />
+          </div>
+          <button class="btn-primary" onclick="signup()">Create Account</button>
+          <p class="switch-link">Already have an account? <a href="#" onclick="showLogin()">Sign in</a></p>
+        </div>
+        <div class="account-card hidden" id="profileView">
+          <div class="profile-header">
+            <div class="avatar" id="avatarInitial"></div>
+            <div>
+              <h3 id="profileName"></h3>
+              <p id="profileEmail" class="muted"></p>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat"><span id="statOrders">0</span><label>Orders</label></div>
+            <div class="stat"><span id="statWishlist">0</span><label>Wishlist</label></div>
+          </div>
+          <div class="order-history" id="orderHistory"></div>
+          <button class="btn-outline" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo">Nuvora</span>
+        <p>Modern shopping, curated for you.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Help</h4>
+        <a href="#">Returns</a>
+        <a href="#">Shipping</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div class="footer-links">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+        <a href="#">Careers</a>
+      </div>
+    </div>
+    <p class="footer-copy">© 2026 Nuvora. All rights reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
